@@ -64,8 +64,11 @@ function AddArtwork(props) {
                     (editing ? "/" + props.artwork._id : ""),
                 {
                     method: editing ? "PUT" : "POST",
-                    body: formData
-                }
+                    headers: {
+                     "X-Admin-Password": props.password
+                    },
+                     body: formData
+                     }
             );
 
             const data = await response.json();

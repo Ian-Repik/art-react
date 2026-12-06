@@ -59,7 +59,10 @@ function ArtList(props) {
         const response = await fetch(
             "https://hellowworld.onrender.com/api/artworks/" + artwork._id,
             {
-                method: "DELETE"
+                method: "DELETE",
+                 headers: {
+                "X-Admin-Password": props.password
+                }
             }
         );
 
@@ -138,6 +141,7 @@ function ArtList(props) {
                         key={editing ? editing._id : "add"}
                         artwork={editing}
                         onAdd={addToList}
+                        password={props.password}
                     />
                 </>
             )}
