@@ -16,7 +16,7 @@ function AddArtwork(props) {
             year: formData.get("year").trim(),
             description: formData.get("description").trim(),
             popupDescription: formData.get("popupDescription").trim(),
-            img_name: formData.get("img_name")
+        
 };
 
         if (artwork.title.length < 3 || artwork.title.length > 80) {
@@ -43,38 +43,47 @@ function AddArtwork(props) {
     setResult("Popup text must be 10–2000 characters.");
     return;
         }
+        const picture = formData.get("img");
 
+            if (!picture || picture.size === 0) {
+             if (!editing) {
+             setResult("Choose a picture of your artwork.");
+            return;
+            }
+
+        formData.delete("img");
+            } else if (picture.size > 5 * 1024 * 1024) {
+            setResult("Your picture must be 5 MB or smaller.");
+             return;
+            }
         setResult(editing ? "Saving artwork..." : "Adding artwork...");
 
-        try {
-           const response = await fetch(
-        "https://hellowworld.onrender.com/api/artworks" +
-        (editing ? "/" + props.artwork._id : ""),
-    {
-        method: editing ? "PUT" : "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify(artwork)
-    }
-);
+         try {
+            const response = await fetch(
+                "https://hellowworld.onrender.com/api/artworks" +
+                    (editing ? "/" + props.artwork._id : ""),
+                {
+                    method: editing ? "PUT" : "POST",
+                    body: formData
+                }
+            );
 
             const data = await response.json();
 
             if (response.ok) {
-            props.onAdd(data);
-            setResult(editing ? "Artwork edited!" : "Artwork added!");
+                props.onAdd(data);
+                setResult(editing ? "Artwork edited!" : "Artwork added!");
 
-            if (!editing) {
-            form.reset();
-            }
+                if (!editing) {
+                    form.reset();
+                }
             } else {
-            setResult(data.error || "Could not save artwork.");
+                setResult(data.error || "Could not save artwork.");
             }
         } catch {
             setResult("Could not reach the server. Try again.");
+            }
         }
-    }
 
      return (
         <section className="add-artwork">
@@ -121,20 +130,17 @@ function AddArtwork(props) {
 
                     <div>
                         <label htmlFor="art-image">Image</label>
-                        <select
+                        <input
                             id="art-image"
-                            name="img_name"
-                            defaultValue={props.artwork?.img_name || ""}
-                            required
-                        >
-                            <option value="">Choose an image</option>
-                            <option value="hanwia.jpg">Haniwa</option>
-                            <option value="sqiud.jpg">Squid Slab</option>
-                            <option value="sk8.jpg">Alien Skateboard</option>
-                            <option value="skely.jpg">Skeleton Poster</option>
-                            <option value="alien_cat.jpg">Alien Cat</option>
-                            <option value="grain_glow.jpg">Grain and Glow</option>
-                        </select>
+                            name="img"
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp,image/gif"
+                            required={!editing}
+                        />
+                        <p>
+                            JPG, PNG, WebP, or GIF. Maximum 5 MB.
+                            {editing && " Leave blank to keep the current picture."}
+                        </p>
                     </div>
 
                     <div className="artwork-description">
